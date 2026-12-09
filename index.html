@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dar Congé – Gestion des congés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101426;--muted:#667089;--bg:#F3F5FB;--card:#fff;--blue:#2B3FD6;--blue2:#5B6CFF;--saffron:#F2A93B;--mint:#2FB48F;--rose:#E5484D;--line:#E3E7F2;--r:18px}
+@media(prefers-color-scheme:dark){:root{--ink:#EEF0FA;--muted:#9AA3BD;--bg:#0D1120;--card:#161B30;--line:#262D4A}}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex}
+aside{width:250px;background:linear-gradient(170deg,#1B2AA8,#2B3FD6 60%,#4756F0);color:#fff;padding:28px 20px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:22px;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--saffron);display:grid;place-items:center;font-style:normal;color:#1B2AA8}
+nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;width:100%;box-sizing:border-box;font-weight:500;opacity:.8;transition:.25s}
+nav button:hover{background:rgba(255,255,255,.12);opacity:1;transform:translateX(4px)}
+nav button.on{background:#fff;color:var(--blue);opacity:1;font-weight:700}
+nav button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.who{margin-top:auto;background:rgba(255,255,255,.12);padding:14px;border-radius:14px;font-size:13px}
+.who select{width:100%;margin-top:8px;padding:8px;border-radius:8px;border:0;font:inherit}
+main{flex:1;padding:36px clamp(18px,4vw,48px);max-width:1150px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:4px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;background:var(--blue);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;transition:.2s;box-shadow:0 8px 20px -8px var(--blue)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.ok{background:var(--mint);box-shadow:none;padding:8px 14px}.btn.no{background:var(--rose);box-shadow:none;padding:8px 14px}
+.grid{display:grid;gap:18px}
+.hero{grid-template-columns:minmax(260px,340px) 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.ringwrap{display:grid;place-items:center;position:relative}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:16;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:url(#g);stroke-dasharray:490;stroke-dashoffset:490;transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)}
+.ringtxt{position:absolute;text-align:center}
+.ringtxt b{font-size:48px;font-weight:800;display:block;line-height:1}
+.ringtxt span{color:var(--muted);font-size:13px}
+.stats{grid-template-columns:repeat(3,1fr)}
+.stat b{font-size:34px;font-weight:800;display:block}
+.stat span{color:var(--muted);font-size:13px}
+.stat.s1 b{color:var(--saffron)}.stat.s2 b{color:var(--mint)}.stat.s3 b{color:var(--blue2)}
+h2{font-size:18px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);animation:in .4s both}
+.row:last-child{border:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.grow{flex:1;min-width:0}.grow small{color:var(--muted);display:block}
+.tag{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.tag.pending{background:#FFF1D6;color:#9A6200}.tag.approved{background:#D8F5EC;color:#137A5D}.tag.rejected{background:#FDE0E1;color:#B3262B}
+@media(prefers-color-scheme:dark){.tag.pending{background:#4a3710;color:#ffcf7a}.tag.approved{background:#0f3d31;color:#6fe3bf}.tag.rejected{background:#4a1b1d;color:#ff9ea1}}
+.cal-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cal-head h2{margin:0;flex:1;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-size:12px;color:var(--muted);text-align:center;font-weight:700}
+.day{min-height:84px;border:1px solid var(--line);border-radius:12px;padding:6px;font-size:12px;overflow:hidden}
+.day.we{opacity:.45}.day.today{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.chip{display:block;color:#fff;border-radius:6px;padding:2px 6px;margin-top:3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .35s both}
+.view{animation:in .45s both}
+dialog{border:0;border-radius:22px;padding:28px;width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog[open]{animation:pop .3s both}
+dialog::backdrop{background:rgba(10,14,40,.55);backdrop-filter:blur(4px)}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink)}
+.calc{margin-top:14px;padding:12px;border-radius:10px;background:var(--bg);font-weight:700;color:var(--blue2)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:12px;font-weight:700;transform:translateY(120px);transition:.4s cubic-bezier(.2,.9,.3,1.3);z-index:9}
+#toast.show{transform:none}
+.empty{text-align:center;color:var(--muted);padding:30px}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media(max-width:860px){body{flex-direction:column}aside{width:100%;height:auto;position:static;padding:14px;flex-direction:row;flex-wrap:wrap;align-items:center}.logo{margin:0}nav{display:flex;gap:4px;flex-wrap:wrap}.who{margin:0;flex:1}.hero,.stats{grid-template-columns:1fr}.day{min-height:60px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i>☀</i> Dar Congé</div>
+  <nav id="nav"></nav>
+  <div class="who"><div>Connecté en tant que</div><select id="user" aria-label="Utilisateur"></select></div>
+</aside>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const TYPES={annuel:'Congé annuel',maladie:'Congé maladie',maternite:'Maternité / Paternité',sansolde:'Sans solde',exceptionnel:'Événement familial'};
+const COL=['#2B3FD6','#E08A00','#2FB48F','#C2417E','#7A4FE0'];
+const QUOTA=22;
+const iso=d=>d.toISOString().slice(0,10);
+const add=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const $=s=>document.querySelector(s);
+const fmt=s=>new Date(s+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const KEY='dar-conge-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{
+  users:[{id:1,name:'Amina Benkirane',role:'Développeuse',rh:false},{id:2,name:'Youssef El Idrissi',role:'Comptable',rh:false},{id:3,name:'Salma Tazi',role:'Designer',rh:false},{id:4,name:'Karim Alaoui',role:'Responsable RH',rh:true}],
+  reqs:[
+   {id:1,uid:1,type:'annuel',from:add(-20),to:add(-16),days:5,status:'approved'},
+   {id:2,uid:2,type:'annuel',from:add(4),to:add(8),days:5,status:'approved'},
+   {id:3,uid:3,type:'maladie',from:add(1),to:add(2),days:2,status:'approved'},
+   {id:4,uid:1,type:'annuel',from:add(15),to:add(19),days:5,status:'pending'},
+   {id:5,uid:3,type:'exceptionnel',from:add(10),to:add(11),days:2,status:'pending'}],
+  me:1};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let tab='dash',cal=new Date();cal.setDate(1);
+const user=id=>S.users.find(u=>u.id==id);
+const me=()=>user(S.me);
+const ini=n=>n.split(' ').map(x=>x[0]).join('');
+const col=id=>COL[(id-1)%COL.length];
+const used=uid=>S.reqs.filter(r=>r.uid==uid&&r.type=='annuel'&&r.status=='approved').reduce((a,r)=>a+r.days,0);
+const pend=uid=>S.reqs.filter(r=>r.uid==uid&&r.type=='annuel'&&r.status=='pending').reduce((a,r)=>a+r.days,0);
+function wdays(a,b){let n=0,d=new Date(a+'T00:00'),e=new Date(b+'T00:00');if(e<d)return 0;for(;d<=e;d.setDate(d.getDate()+1)){const g=d.getDay();if(g&&g<6)n++}return n}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
+function count(el,to){const t0=performance.now();(function f(t){const p=Math.min((t-t0)/1200,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+
+function nav(){
+  const items=[['dash','▦','Tableau de bord'],['reqs','✎','Demandes'],['cal','▤','Calendrier']];
+  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${tab==k?'on':''}" data-t="${k}">${i} ${l}</button>`).join('');
+  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  $('#user').innerHTML=S.users.map(u=>`<option value="${u.id}" ${u.id==S.me?'selected':''}>${u.name}${u.rh?' (RH)':''}</option>`).join('');
+}
+const reqRow=(r,i,actions)=>{const u=user(r.uid);return `<div class="row" style="animation-delay:${i*60}ms">
+ <div class="av" style="background:${col(u.id)}">${ini(u.name)}</div>
+ <div class="grow"><b>${u.name}</b><small>${TYPES[r.type]} · ${fmt(r.from)} → ${fmt(r.to)} · ${r.days} j</small></div>
+ <span class="tag ${r.status}">${{pending:'En attente',approved:'Approuvée',rejected:'Refusée'}[r.status]}</span>
+ ${actions&&r.status=='pending'?`<button class="btn ok" data-a="approved" data-id="${r.id}">Approuver</button><button class="btn no" data-a="rejected" data-id="${r.id}">Refuser</button>`:''}</div>`};
+
+function dash(){
+  const u=me(),left=QUOTA-used(u.id),mine=S.reqs.filter(r=>r.uid==u.id).slice(-4).reverse();
+  const nextL=S.reqs.filter(r=>r.status=='approved'&&r.from>=iso(new Date())).length;
+  const pendAll=S.reqs.filter(r=>r.status=='pending').length;
+  return `<div class="view"><div class="top"><div><h1>Salam ${u.name.split(' ')[0]} 👋</h1><p class="sub">${u.rh?'Voici l\'activité des congés de votre équipe.':'Voici l\'état de vos congés.'}</p></div><button class="btn" id="new">+ Nouvelle demande</button></div>
+  <div class="grid hero"><div class="card ringwrap"><svg class="ring" width="200" height="200" viewBox="0 0 180 180"><defs><linearGradient id="g"><stop offset="0" stop-color="#5B6CFF"/><stop offset="1" stop-color="#F2A93B"/></linearGradient></defs><circle class="bg" cx="90" cy="90" r="78"/><circle class="fg" cx="90" cy="90" r="78" data-v="${left/QUOTA}"/></svg><div class="ringtxt"><b data-n="${left}">0</b><span>jours restants<br>sur ${QUOTA}</span></div></div>
+  <div class="grid"><div class="grid stats"><div class="card stat s1"><b data-n="${used(u.id)}">0</b><span>jours pris</span></div><div class="card stat s2"><b data-n="${pend(u.id)}">0</b><span>jours en attente</span></div><div class="card stat s3"><b data-n="${u.rh?pendAll:nextL}">0</b><span>${u.rh?'demandes à valider':'congés à venir (équipe)'}</span></div></div>
+  <div class="card"><h2>Mes dernières demandes</h2>${mine.map((r,i)=>reqRow(r,i)).join('')||'<div class="empty">Aucune demande. Cliquez sur « Nouvelle demande ».</div>'}</div></div></div></div>`;
+}
+function reqs(){
+  const u=me(),list=(u.rh?S.reqs:S.reqs.filter(r=>r.uid==u.id)).slice().reverse();
+  return `<div class="view"><div class="top"><div><h1>Demandes</h1><p class="sub">${u.rh?'Validez ou refusez les demandes de l\'équipe.':'Suivez vos demandes de congé.'}</p></div><button class="btn" id="new">+ Nouvelle demande</button></div>
+  <div class="card">${list.map((r,i)=>reqRow(r,i,u.rh)).join('')||'<div class="empty">Aucune demande pour le moment.</div>'}</div></div>`;
+}
+function calendar(){
+  const y=cal.getFullYear(),m=cal.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),today=iso(new Date());
+  let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
+  for(let d=1;d<=dim;d++){const ds=iso(new Date(Date.UTC(y,m,d))),g=new Date(y,m,d).getDay();
+    const ch=S.reqs.filter(r=>r.status=='approved'&&r.from<=ds&&r.to>=ds).map(r=>`<span class="chip" style="background:${col(r.uid)}" title="${user(r.uid).name} – ${TYPES[r.type]}">${user(r.uid).name.split(' ')[0]}</span>`).join('');
+    cells+=`<div class="day ${g==0||g==6?'we':''} ${ds==today?'today':''}"><b>${d}</b>${ch}</div>`}
+  return `<div class="view"><h1>Calendrier de l'équipe</h1><p class="sub">Congés approuvés, mois par mois.</p><div class="card"><div class="cal-head"><button class="btn ghost" id="prev">←</button><h2>${cal.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</h2><button class="btn ghost" id="next">→</button></div>
+  <div class="cal">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="dow">${x}</div>`).join('')}${cells}</div></div></div>`;
+}
+function render(){
+  nav();$('#main').innerHTML={dash,reqs,cal:calendar}[tab]();
+  document.querySelectorAll('[data-n]').forEach(e=>count(e,+e.dataset.n));
+  const fg=document.querySelector('.fg');if(fg)requestAnimationFrame(()=>requestAnimationFrame(()=>fg.style.strokeDashoffset=490*(1-Math.max(0,+fg.dataset.v))));
+  const nb=$('#new');if(nb)nb.onclick=openForm;
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=S.reqs.find(x=>x.id==b.dataset.id);r.status=b.dataset.a;save();render();toast(r.status=='approved'?'Demande approuvée':'Demande refusée')});
+  if(tab=='cal'){$('#prev').onclick=()=>{cal.setMonth(cal.getMonth()-1);render()};$('#next').onclick=()=>{cal.setMonth(cal.getMonth()+1);render()}}
+}
+function openForm(){
+  const d=$('#dlg');
+  d.innerHTML=`<h2>Nouvelle demande de congé</h2>
+  <label for="t">Type de congé</label><select id="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+  <label for="f">Du</label><input type="date" id="f" value="${add(7)}"><label for="e">Au</label><input type="date" id="e" value="${add(11)}">
+  <div class="calc" id="calc"></div><div class="acts"><button class="btn ghost" id="cancel">Annuler</button><button class="btn" id="send">Envoyer la demande</button></div>`;
+  const upd=()=>{const n=wdays($('#f').value,$('#e').value);$('#calc').textContent=n?`${n} jour${n>1?'s':''} ouvrable${n>1?'s':''} (week-ends exclus)`:'Choisissez des dates valides';return n};
+  ['f','e'].forEach(i=>$('#'+i).oninput=upd);upd();
+  $('#cancel').onclick=()=>d.close();
+  $('#send').onclick=()=>{const n=upd(),t=$('#t').value;
+    if(!n)return toast('Dates invalides : la fin doit suivre le début');
+    if(t=='annuel'&&n>QUOTA-used(S.me)-pend(S.me))return toast('Solde insuffisant pour cette demande');
+    S.reqs.push({id:Date.now(),uid:S.me,type:t,from:$('#f').value,to:$('#e').value,days:n,status:'pending'});
+    save();d.close();tab='reqs';render();toast('Demande envoyée aux RH')};
+  d.showModal();
+}
+$('#user').onchange=e=>{S.me=+e.target.value;save();render()};
+render();
+</script>
+</body>
+</html>
